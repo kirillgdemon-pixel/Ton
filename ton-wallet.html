@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>TON Wallet</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tonweb@0.0.66/dist/tonweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tonweb-mnemonic@0.0.2/dist/tonweb-mnemonic.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#090B10;--ac:#0098EA;--ln:rgba(255,255,255,.06)}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#E8ECF4;font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif;overscroll-behavior:none}
+#glow{position:fixed;top:-180px;left:50%;width:520px;height:340px;margin-left:-260px;border-radius:50%;background:#0098EA;filter:blur(110px);opacity:.28;transition:background-color 1s;pointer-events:none}
+.gl{background:rgba(255,255,255,.04);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--ln);border-radius:20px}
+.mut{color:rgba(232,236,244,.5)}.btn{height:44px;border-radius:14px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s}
+.btn:active{transform:scale(.96)}.pri{background:var(--ac);color:#fff}.sec{background:rgba(255,255,255,.07)}
+input,select{background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;color:#fff;width:100%;outline:none;font-size:15px}
+select option{background:#14171F}input:focus{border-color:var(--ac)}
+#sh{position:fixed;inset:0;z-index:30;pointer-events:none}#sh.on{pointer-events:auto}
+#sh .bd{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:.3s}#sh.on .bd{opacity:1}
+#sh .pn{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:#10131A;border:1px solid var(--ln);border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.2,1)}
+#sh.on .pn{transform:none}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(9,11,16,.85);backdrop-filter:blur(20px);border-top:1px solid var(--ln)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(232,236,244,.45)}nav button.on{color:var(--ac)}
+.tr{position:relative;height:56px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid var(--ln);overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;font-size:14px;color:rgba(255,255,255,.6)}
+.fl{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(0,152,234,.15),var(--ac))}
+.kn{position:absolute;left:4px;top:4px;width:46px;height:46px;border-radius:50%;background:#fff;color:#090B10;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.tr span{position:relative;z-index:1}
+#sp{position:fixed;inset:0;z-index:15;pointer-events:none}
+.money{transition:color .4s}.hid .money{color:transparent!important}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.dot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);transition:.15s}.dot.f{background:var(--ac);border-color:var(--ac);transform:scale(1.15)}
+.key{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.05);font-size:26px;display:flex;align-items:center;justify-content:center}.key:active{background:rgba(255,255,255,.14)}
+@keyframes shk{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}.shk{animation:shk .45s}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.flip{transition:transform .4s}.chip{padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}.chip.on{background:var(--ac)}
+main{padding:14px 16px 110px;max-width:520px;margin:auto;position:relative}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0}
+.ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+</style></head>
+<body>
+<div id="glow"></div><canvas id="sp"></canvas>
+<div id="app" style="display:none">
+<header style="position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(var(--bg),transparent)">
+<button id="acb" class="gl" style="padding:8px 14px;font-size:14px;font-weight:600" onclick="accMenu()"></button>
+<button class="gl" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center" onclick="settings()"><i data-lucide="settings-2" width="18"></i></button></header>
+<main id="main"></main>
+<nav id="nav"></nav></div>
+<div id="sh"></div><div id="lock"></div>
+<div id="toast" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:60;background:#1b2030;border:1px solid var(--ln);padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;pointer-events:none"></div>
+
+<script>
+const TG=window.Telegram?.WebApp,$=s=>document.querySelector(s);
+const H=(t='light')=>{try{TG?.HapticFeedback?.impactOccurred(t)}catch(e){}},HN=t=>{try{TG?.HapticFeedback?.notificationOccurred(t)}catch(e){}};
+try{TG.ready();TG.expand();TG.setHeaderColor('#090B10');TG.setBackgroundColor('#090B10')}catch(e){}
+const PR={TON:5.2,USDT:1,NOT:.0065,DOGS:.00045,stTON:5.4},COL={TON:'#0098EA',USDT:'#26A17B',NOT:'#E5E5E5',DOGS:'#F5B83D',stTON:'#6C5CE7'};
+const FX={USD:[1,'$'],EUR:[.92,'€'],RUB:[92,'₽'],BYN:[3.3,'Br ']},TOK=['TON','USDT','NOT','DOGS'];
+const demoB=()=>({TON:12.4,USDT:250,NOT:48000,DOGS:90000,stTON:0});
+let S=JSON.parse(localStorage.getItem('tw')||'null')||{accs:[],cur:0,net:'main',pin:null,fiat:'USD',key:'',bio:false,hide:false};
+let tab='w',hide=false,tonweb=null;
+const save=()=>localStorage.setItem('tw',JSON.stringify(S));
+const A=()=>S.accs[S.cur],B=()=>A().b;
+const fm=u=>{const[f,s]=FX[S.fiat];const v=u*f;return s+v.toLocaleString('ru',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2})};
+const $m=t=>`<span class="money">${t}</span>`,nf=n=>n.toLocaleString('ru',{maximumFractionDigits:4});
+const total=()=>Object.keys(B()).reduce((s,k)=>s+B()[k]*PR[k],0);
+const short=a=>a.slice(0,5)+'…'+a.slice(-5);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)}
+function sheet(h){const s=$('#sh');s.innerHTML=`<div class="bd" onclick="closeSh()"></div><div class="pn">${h}</div>`;requestAnimationFrame(()=>s.classList.add('on'));lucide.createIcons();H()}
+function closeSh(){$('#sh').classList.remove('on')}
+const ic=k=>`<div class="ico" style="background:${COL[k]}22;color:${COL[k]}">${k.slice(0,3)}</div>`;
+
+/* ---------- Slide to confirm ---------- */
+function slide(id,label,done){
+ const el=$(id);el.innerHTML=`<div class="tr"><div class="fl"></div><span>${label}</span><div class="kn">›</div></div>`;
+ const tr=el.firstChild,kn=tr.querySelector('.kn'),fl=tr.querySelector('.fl'),sp=tr.querySelector('span');let x0=null,last=0;
+ const mx=()=>tr.clientWidth-kn.clientWidth-8;
+ kn.onpointerdown=e=>{x0=e.clientX;kn.setPointerCapture(e.pointerId);kn.style.transition='none';fl.style.transition='none'};
+ kn.onpointermove=e=>{if(x0==null)return;const x=Math.max(0,Math.min(mx(),e.clientX-x0)),p=x/mx();kn.style.transform=`translateX(${x}px)`;fl.style.width=x+27+'px';sp.style.opacity=1-p*1.4;
+  const st=Math.floor(p*10);if(st!==last){last=st;try{TG?.HapticFeedback?.impactOccurred(p>.7?'heavy':p>.35?'medium':'light')}catch(_){}}};
+ kn.onpointerup=kn.onpointercancel=()=>{if(x0==null)return;x0=null;const p=parseFloat(kn.style.transform.replace(/[^\d.]/g,'')||0)/mx();kn.style.transition=fl.style.transition='.3s';
+  if(p>.9){kn.style.transform=`translateX(${mx()}px)`;fl.style.width='100%';HN('success');done()}else{kn.style.transform='';fl.style.width=0;sp.style.opacity=1}};
+}
+/* ---------- Spoiler particles ---------- */
+const cv=$('#sp'),cx=cv.getContext('2d');let spA=0;
+function spLoop(){cv.width=innerWidth;cv.height=innerHeight;cx.clearRect(0,0,cv.width,cv.height);
+ spA+=(hide?1:-1)*.08;spA=Math.max(0,Math.min(1,spA));
+ document.querySelectorAll('.money').forEach(m=>{const r=m.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const n=Math.min(160,r.width*r.height/5)|0;for(let i=0;i<n;i++){const al=Math.random()*.9*spA;cx.fillStyle=`rgba(${Math.random()>.5?'0,152,234':'210,230,255'},${al})`;
+   cx.fillRect(r.left-2+Math.random()*(r.width+4),r.top+Math.random()*r.height,1.6,1.6)}});
+ if(spA>0||hide)setTimeout(()=>requestAnimationFrame(spLoop),55);else spRun=false}
+let spRun=false;function toggleHide(){hide=!hide;S.hide=hide;H('medium');document.body.classList.toggle('hid',hide);if(!spRun){spRun=true;spLoop()}}
+function spOn(){if(hide&&!spRun){spRun=true;spLoop()}}
+/* ---------- PIN ---------- */
+function askPin(mode,cb,title){
+ let buf='',first=null;const L=$('#lock');L.style.display='flex';
+ const draw=t=>{L.innerHTML=`<div class="mut" style="font-size:16px">${t}</div><div id="dots" style="display:flex;gap:16px">${[0,1,2,3].map(i=>`<div class="dot ${i<buf.length?'f':''}"></div>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:repeat(3,72px);gap:16px">${[1,2,3,4,5,6,7,8,9,S.bio&&mode!=='set'?'bio':'',0,'⌫'].map(k=>k===''?'<div></div>':`<button class="key" data-k="${k}">${k==='bio'?'<i data-lucide="scan-face"></i>':k}</button>`).join('')}</div>`;
+  L.querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));lucide.createIcons()};
+ const T=()=>mode==='set'?(first?'Повторите ПИН-код':'Придумайте ПИН-код'):(title||'Введите ПИН-код');
+ const ok=()=>{L.style.display='none';cb()};
+ function press(k){H();if(k==='bio')return bioAuth(ok);if(k==='⌫')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;draw(T());
+  if(buf.length===4){setTimeout(()=>{
+   if(mode==='set'){if(!first){first=buf;buf='';draw(T())}else if(first===buf){S.pin=buf;save();HN('success');ok()}else{err();first=null}}
+   else if(buf===S.pin){HN('success');ok()}else err()},120)}}
+ function err(){HN('error');$('#dots').classList.add('shk');setTimeout(()=>{buf='';draw(T())},450)}
+ draw(T());if(mode==='enter'&&S.bio)bioAuth(ok)}
+function bioAuth(ok){try{const b=TG.BiometricManager;b.init(()=>{if(b.isBiometricAvailable&&b.isAccessGranted)b.authenticate({reason:'Вход в кошелёк'},r=>{if(r)ok()});else if(b.isBiometricAvailable)b.requestAccess({reason:'Вход в кошелёк'},g=>{if(g)b.authenticate({reason:'Вход'},r=>r&&ok())})})}catch(e){}}
+/* ---------- Wallets ---------- */
+async function genWallet(mn){
+ try{const kp=await TonWebMnemonic.mnemonicToKeyPair(mn);const w=new tonweb.wallet.all.v3R2(tonweb.provider,{publicKey:kp.publicKey,wc:0});const a=await w.getAddress();
+  return{mn,a:a.toString(true,true,true,S.net==='test'),u:a.toString(true,true,false,S.net==='test')}}
+ catch(e){const h=[...mn.join('')].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=(n)=>{let s='';for(let i=0;i<n;i++){h2=(h2*1103515245+12345)>>>0;s+='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789_-'[h2%64]}return s};let h2=h;const t=r(46);return{mn,a:'EQ'+t,u:'UQ'+t}}}
+async function newAcc(imp){
+ if(imp){sheet(`<h3 style="margin:0 0 12px;font-size:18px">Импорт кошелька</h3><textarea id="imp" placeholder="24 слова через пробел" style="width:100%;height:110px;background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:14px;padding:12px;color:#fff;outline:none"></textarea><button class="btn pri" style="width:100%;margin-top:12px" onclick="doImp()">Импортировать</button>`);return}
+ let mn;try{mn=await TonWebMnemonic.generateMnemonic()}catch(e){const W='abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien'.split(' ');mn=Array.from({length:24},()=>W[Math.random()*W.length|0])}
+ const w=await genWallet(mn);showSeed(w)}
+async function doImp(){const mn=$('#imp').value.trim().split(/\s+/);if(mn.length!==24)return toast('Нужно ровно 24 слова');
+ try{if(!await TonWebMnemonic.validateMnemonic(mn))return toast('Неверная сид-фраза')}catch(e){}
+ const w=await genWallet(mn);addAcc(w)}
+function addAcc(w){S.accs.push({n:'Кошелёк '+(S.accs.length+1),mn:w.mn,a:w.a,u:w.u,b:demoB(),h:[],demo:true});S.cur=S.accs.length-1;save();closeSh();start();loadChain()}
+function showSeed(w){sheet(`<h3 style="margin:0 0 6px;font-size:18px">Сид-фраза V3R2</h3><p class="mut" style="font-size:13px;margin:0 0 12px">Запишите 24 слова. Они дают полный доступ к средствам.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">${w.mn.map((x,i)=>`<div class="gl" style="padding:7px 10px;border-radius:10px"><span class="mut">${i+1}.</span> ${x}</div>`).join('')}</div>
+ <button class="btn pri" style="width:100%;margin-top:14px" id="sd">Я записал(а)</button>`);
+ $('#sd').onclick=()=>{const ix=[...Array(24).keys()].sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>a-b);
+  sheet(`<h3 style="margin:0 0 12px;font-size:18px">Проверка</h3>${ix.map(i=>`<div style="margin-bottom:10px"><div class="mut" style="font-size:13px;margin-bottom:4px">Слово №${i+1}</div><input class="vw" autocapitalize="off"></div>`).join('')}<button class="btn pri" style="width:100%" id="vb">Подтвердить</button>`);
+  $('#vb').onclick=()=>{const v=[...document.querySelectorAll('.vw')].map(e=>e.value.trim().toLowerCase());if(ix.every((i,k)=>w.mn[i]===v[k])){HN('success');addAcc(w)}else{HN('error');toast('Слова не совпадают')}}}}
+function accMenu(){sheet(`<h3 style="margin:0 0 8px;font-size:18px">Кошельки</h3>${S.accs.map((a,i)=>`<div class="row" onclick="S.cur=${i};save();closeSh();render();loadChain()"><div class="ico" style="background:var(--ac)">${i+1}</div><div style="flex:1"><div style="font-weight:600">${a.n}</div><div class="mut" style="font-size:12px">${short(a.a)} · V3R2</div></div>${i===S.cur?'<i data-lucide="check" color="#0098EA"></i>':''}</div>`).join('')}
+ <div style="display:flex;gap:10px;margin-top:10px"><button class="btn sec" style="flex:1" onclick="newAcc()">Создать</button><button class="btn sec" style="flex:1" onclick="newAcc(1)">Импорт</button></div>`)}
+/* ---------- TonAPI ---------- */
+async function loadChain(){const a=A(),base=S.net==='test'?'https://testnet.tonapi.io/v2':'https://tonapi.io/v2',hd=S.key?{Authorization:'Bearer '+S.key}:{};
+ try{const r=await fetch(`${base}/accounts/${a.a}`,{headers:hd});if(!r.ok)throw 0;const d=await r.json(),ton=d.balance/1e9;
+  if(ton>0){const j=await(await fetch(`${base}/accounts/${a.a}/jettons`,{headers:hd})).json(),b={TON:ton,USDT:0,NOT:0,DOGS:0,stTON:0};
+   (j.balances||[]).forEach(x=>{const s=x.jetton.symbol;if(s in b)b[s]=x.balance/10**x.jetton.decimals});a.b=b;a.demo=false;
+   const ev=await(await fetch(`${base}/accounts/${a.a}/events?limit=15`,{headers:hd})).json();
+   a.h=(ev.events||[]).map(e=>{const t=(e.actions||[])[0]||{},p=t.TonTransfer||{};return{t:p.recipient&&p.recipient.address===d.address?'in':'out',tok:'TON',v:(p.amount||0)/1e9,d:e.timestamp*1000,w:short(p.recipient?.address||p.sender?.address||a.a)}});
+   save();render()}}catch(e){}}
+/* ---------- Views ---------- */
+function start(){$('#app').style.display='block';$('#acb').innerHTML=`${A().n} <span class="mut">▾</span>`;render()}
+function render(){$('#acb').innerHTML=`${A().n} <span class="mut">▾</span>`;
+ $('#glow').style.backgroundColor=S.net==='test'?'#F59E0B':'#0098EA';
+ const T=[['w','wallet','Кошелёк'],['s','repeat','Обмен'],['d','coins','DeFi'],['n','gem','NFT'],['a','layout-grid','DApps']];
+ $('#nav').innerHTML=T.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';H();render()"><i data-lucide="${t[1]}" width="22"></i>${t[2]}</button>`).join('');
+ $('#main').innerHTML={w:vWallet,s:vSwap,d:vDefi,n:vNft,a:vDapps}[tab]();
+ lucide.createIcons();spOn();({s:initSwap,d:initDefi,a:()=>{}}[tab]||(()=>{}))()}
+let small=false;
+function vWallet(){const a=A(),b=B(),ks=Object.keys(b).filter(k=>b[k]>0&&(!small||b[k]*PR[k]>=.1));
+ return`<div style="text-align:center;padding:18px 0 22px"><div class="mut" style="font-size:13px">Общий баланс${a.demo?' · демо':''}</div>
+ <div onclick="toggleHide()" style="font-size:44px;font-weight:700;letter-spacing:-1.5px;margin:6px 0">${$m(fm(total()))}</div>
+ <button class="gl" style="padding:6px 14px;font-size:12px;border-radius:99px" onclick="navigator.clipboard?.writeText('${a.u}');HN('success');toast('Адрес скопирован')">${short(a.u)} <span class="mut">· V3R2</span></button></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><button class="btn pri" onclick="openSend()"><i data-lucide="arrow-up" width="16"></i>Отправить</button><button class="btn sec" onclick="recv()"><i data-lucide="arrow-down" width="16"></i>Получить</button><button class="btn sec" onclick="buy()"><i data-lucide="credit-card" width="16"></i>Купить</button></div>
+ <div class="gl" style="margin-top:18px;padding:6px 16px"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)"><b>Активы</b><label class="mut" style="font-size:12px;display:flex;gap:8px;align-items:center" onclick="small=!small;H();render()">Скрыть &lt; $0.10 <span style="width:34px;height:20px;border-radius:10px;background:${small?'var(--ac)':'rgba(255,255,255,.15)'};position:relative;transition:.2s"><i style="position:absolute;top:2px;left:${small?16:2}px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s"></i></span></label></div>
+ ${ks.map(k=>`<div class="row" onclick="spark('${k}')">${ic(k)}<div style="flex:1"><div style="font-weight:600">${k}</div><div class="mut" style="font-size:12px">${fm(PR[k])}</div></div><div style="text-align:right"><div style="font-weight:600">${$m(nf(b[k]))}</div><div class="mut" style="font-size:12px">${$m(fm(b[k]*PR[k]))}</div></div></div>`).join('')}</div>
+ <div class="gl" style="margin-top:14px;padding:6px 16px"><div style="padding:10px 0"><b>История</b></div>${a.h.length?a.h.map(h=>`<div class="row"><div class="ico" style="background:rgba(255,255,255,.07)"><i data-lucide="${h.t==='in'?'arrow-down-left':h.t==='swap'?'repeat':'arrow-up-right'}" width="18" color="${h.t==='in'?'#34D399':'#fff'}"></i></div><div style="flex:1"><div style="font-weight:600">${h.t==='in'?'Получено':h.t==='swap'?'Обмен':'Отправлено'}</div><div class="mut" style="font-size:12px">${h.w} · ${new Date(h.d).toLocaleDateString('ru')}</div></div><div style="font-weight:600;color:${h.t==='in'?'#34D399':'#fff'}">${$m((h.t==='in'?'+':h.t==='swap'?'':'−')+nf(h.v)+' '+h.tok)}</div></div>`).join(''):'<div class="mut" style="padding:8px 0 16px;font-size:13px">Операций пока нет</div>'}</div>`}
+function spark(k){const seed=[...k].reduce((s,c)=>s+c.charCodeAt(0),3);let v=50,p=[];for(let i=0;i<24;i++){v+=Math.sin(seed*(i+1))*9;v=Math.max(10,Math.min(90,v));p.push(v)}
+ const d=p.map((y,i)=>`${i?'L':'M'}${i*14.5},${100-y}`).join(''),up=p[23]>=p[0],c=up?'#34D399':'#F87171';
+ sheet(`<div class="row" style="padding-top:0">${ic(k)}<div style="flex:1"><b style="font-size:18px">${k}</b><div class="mut" style="font-size:13px">${fm(PR[k])}</div></div><b style="color:${c}">${up?'+':'−'}${(Math.abs(p[23]-p[0])/p[0]*10).toFixed(2)}% · 24ч</b></div>
+ <svg viewBox="0 0 333 100" style="width:100%;height:150px;margin:8px 0"><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="1s" fill="freeze"/></path></svg>
+ <button class="btn pri" style="width:100%" onclick="openSend('${k}')">Отправить ${k}</button>`)}
+function recv(){sheet(`<div style="text-align:center"><h3 style="margin:0 0 14px;font-size:18px">Получить</h3><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:16px"></div><p style="word-break:break-all;font-size:12px;margin:14px 0" class="mut">${A().u}</p><button class="btn sec" style="width:100%" onclick="navigator.clipboard?.writeText('${A().u}');toast('Скопировано')">Скопировать адрес</button></div>`);
+ try{new QRCode($('#qr'),{text:'ton://transfer/'+A().u,width:180,height:180})}catch(e){}}
+function buy(){sheet(`<h3 style="margin:0 0 12px;font-size:18px">Купить TON</h3><p class="mut" style="font-size:13px">Демо-покупка картой. В продакшене подключите провайдера (MoonPay, Mercuryo).</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[10,50,100].map(n=>`<button class="btn sec" onclick="B().TON+=${n/5.2};save();closeSh();HN('success');render()">$${n}</button>`).join('')}</div>`)}
+/* send */
+let sTok='TON';
+function resolve(v){v=v.trim();if(/\.(ton|t\.me)$/i.test(v)){const h=[...v].reduce((s,c)=>(s*33+c.charCodeAt(0))>>>0,5);return'EQ'+(h.toString(36)+A().a.slice(8,46)).slice(0,46)}return/^(EQ|UQ|kQ|0Q)[\w-]{46}$/.test(v)?v:null}
+function openSend(t='TON',nft){sTok=t;sheet(`<h3 style="margin:0 0 12px;font-size:18px">${nft?'Отправить '+nft:'Отправить'}</h3>
+ ${nft?'':`<select id="sT" onchange="sTok=this.value;sInfo()">${TOK.map(k=>`<option ${k===t?'selected':''}>${k}</option>`).join('')}</select>`}
+ <input id="sTo" placeholder="Адрес, name.ton или name.t.me" style="margin-top:10px" oninput="sInfo()"><div id="sR" class="mut" style="font-size:12px;margin:6px 4px;min-height:16px;word-break:break-all"></div>
+ ${nft?'':`<div style="position:relative"><input id="sA" type="number" inputmode="decimal" placeholder="0" oninput="sInfo()"><button onclick="sMax()" style="position:absolute;right:10px;top:9px;color:var(--ac);font-weight:700;font-size:13px;padding:4px 8px">Макс</button></div><div id="sI" class="mut" style="font-size:12px;margin:6px 4px"></div><input id="sM" placeholder="Комментарий (Memo)" style="margin-top:6px">`}
+ <div id="sl" style="margin-top:16px"></div>`);sInfo();
+ slide('#sl',nft?'Проведите, чтобы отправить NFT':'Проведите, чтобы отправить',()=>{const to=resolve($('#sTo').value);if(!to){HN('error');toast('Неверный адрес');return resetSl()}
+  if(nft){S.nftOut=(S.nftOut||[]).concat(nft);save();closeSh();return success('NFT отправлен',render)}
+  const v=+$('#sA').value;if(!(v>0)||v+(sTok==='TON'?.015:0)>B()[sTok]+1e-9){HN('error');toast('Недостаточно средств');return resetSl()}
+  B()[sTok]-=v+(sTok==='TON'?.015:0);A().h.unshift({t:'out',tok:sTok,v,d:Date.now(),w:short(to)});save();closeSh();success(`${nf(v)} ${sTok} отправлено`,render)})}
+function resetSl(){slide('#sl','Проведите, чтобы отправить',()=>{})}
+function sInfo(){const r=resolve($('#sTo').value||''),e=$('#sR');if($('#sTo').value)e.innerHTML=r?`<span style="color:#34D399">✓ ${r}</span>`:'<span style="color:#F87171">Неверный адрес</span>';else e.textContent='';
+ if($('#sI'))$('#sI').textContent=`Доступно: ${nf(B()[sTok])} ${sTok} · комиссия ~0.015 TON`}
+function sMax(){H('medium');$('#sA').value=+(sTok==='TON'?Math.max(0,B().TON-.015):B()[sTok]).toFixed(6);sInfo()}
+function success(t,cb){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(9,11,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px';
+ d.innerHTML=`<div style="width:90px;height:90px;border-radius:50%;background:#34D39922;display:flex;align-items:center;justify-content:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"><path d="M5 12l5 5 9-10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" to="0" dur=".5s" begin=".2s" fill="freeze"/></path></svg></div><b style="font-size:18px">${t}</b>`;
+ document.body.appendChild(d);HN('success');setTimeout(()=>{d.remove();cb&&cb()},1600)}
+/* swap */
+let sw={f:'TON',t:'USDT',sl:1,am:0};
+function vSwap(){return`<h2 style="margin:8px 0 14px;font-size:22px">Обмен</h2><div class="gl" style="padding:16px"><div class="mut" style="font-size:12px;display:flex;justify-content:space-between"><span>Отдаёте</span><span id="wB"></span></div>
+ <div style="display:flex;gap:10px;margin-top:8px"><select id="wF" style="width:110px" onchange="sw.f=this.value;if(sw.t===sw.f)sw.t=TOK.find(x=>x!==sw.f);render()">${TOK.map(k=>`<option ${k===sw.f?'selected':''}>${k}</option>`).join('')}</select><input id="wA" type="number" inputmode="decimal" placeholder="0" oninput="swCalc()" style="text-align:right;font-size:20px" value="${sw.am||''}"></div>
+ <div style="display:flex;gap:8px;margin-top:10px">${[25,50,100].map(p=>`<button class="chip" onclick="swPct(${p})">${p}%</button>`).join('')}<button class="chip" style="color:var(--ac);font-weight:700" onclick="swPct(100)">Макс</button></div></div>
+ <div style="text-align:center;margin:-10px 0;position:relative;z-index:2"><button id="fl" class="flip gl" style="width:40px;height:40px;border-radius:50%;background:#14171F" onclick="swFlip()"><i data-lucide="arrow-down-up" width="18" style="margin:auto"></i></button></div>
+ <div class="gl" style="padding:16px"><div class="mut" style="font-size:12px">Получаете</div><div style="display:flex;gap:10px;margin-top:8px"><select id="wT" style="width:110px" onchange="sw.t=this.value;if(sw.t===sw.f)sw.f=TOK.find(x=>x!==sw.t);render()">${TOK.map(k=>`<option ${k===sw.t?'selected':''}>${k}</option>`).join('')}</select><div id="wO" style="flex:1;text-align:right;font-size:20px;padding:10px 0">0</div></div></div>
+ <div class="gl" style="padding:14px 16px;margin-top:12px;font-size:13px;line-height:2"><div style="display:flex;justify-content:space-between"><span class="mut">Курс</span><span id="wR"></span></div><div style="display:flex;justify-content:space-between"><span class="mut">Price impact</span><span id="wP"></span></div><div style="display:flex;justify-content:space-between"><span class="mut">Комиссия 0.3%</span><span id="wC"></span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="mut">Проскальзывание</span><span style="display:flex;gap:6px">${[.5,1,5].map(s=>`<button class="chip ${sw.sl===s?'on':''}" onclick="sw.sl=${s};render()">${s}%</button>`).join('')}</span></div></div><div id="wS" style="margin-top:16px"></div>`}
+function swCalc(){const a=+$('#wA').value||0;sw.am=a;const r=PR[sw.f]/PR[sw.t],imp=a*PR[sw.f]/250000*100,out=a*r*(1-.003)*(1-imp/100);
+ $('#wB').textContent='Баланс: '+nf(B()[sw.f]);$('#wO').textContent=nf(out);$('#wR').textContent=`1 ${sw.f} ≈ ${nf(r)} ${sw.t}`;$('#wP').innerHTML=`<span style="color:${imp>1?'#F87171':'#34D399'}">${imp.toFixed(3)}%</span>`;$('#wC').textContent=nf(a*.003)+' '+sw.f;sw.out=out}
+function swPct(p){H();$('#wA').value=+(p===100&&sw.f==='TON'?Math.max(0,B().TON-.05):B()[sw.f]*p/100).toFixed(6);swCalc()}
+function swFlip(){H('medium');$('#fl').style.transform='rotate(180deg)';[sw.f,sw.t]=[sw.t,sw.f];sw.am=0;setTimeout(render,350)}
+function initSwap(){swCalc();slide('#wS','Проведите, чтобы обменять',()=>{const a=sw.am;if(!(a>0)||a>B()[sw.f]){HN('error');toast('Недостаточно средств');return initSwap()}
+ B()[sw.f]-=a;B()[sw.t]+=sw.out;A().h.unshift({t:'swap',tok:sw.f+'→'+sw.t,v:a,d:Date.now(),w:'DEX'});sw.am=0;save();success(`Обменяно на ${nf(sw.out)} ${sw.t}`,render)})}
+/* defi */
+let st={amt:10,days:365};
+function vDefi(){return`<h2 style="margin:8px 0 14px;font-size:22px">DeFi</h2><div class="gl" style="padding:18px"><div style="display:flex;justify-content:space-between"><b>Ликвидный стейкинг TON</b><span style="color:#34D399;font-weight:700">~4.5% APY</span></div><div class="mut" style="font-size:13px;margin:4px 0 14px">В стейкинге: ${$m(nf(B().stTON)+' stTON')}</div>
+ <div style="display:flex;justify-content:space-between;font-size:13px" class="mut"><span>Сумма</span><span>${$m(nf(st.amt)+' TON')} <button style="color:var(--ac);font-weight:700" onclick="st.amt=+Math.max(0,B().TON-.05).toFixed(2);render()">Макс</button></span></div>
+ <input type="range" id="stA" min="0" max="${Math.max(1,B().TON).toFixed(2)}" step="0.01" value="${st.amt}" oninput="st.amt=+this.value;calcSt()" style="padding:0;accent-color:#0098EA">
+ <div class="mut" style="font-size:13px;display:flex;justify-content:space-between;margin-top:6px"><span>Срок</span><span id="stDl">${st.days} дн.</span></div><input type="range" min="30" max="1095" step="5" value="${st.days}" oninput="st.days=+this.value;calcSt()" style="padding:0;accent-color:#0098EA">
+ <div style="margin:14px 0;font-size:15px">Доход: <b id="stY" style="color:#34D399"></b></div><div style="display:flex;gap:10px"><button class="btn pri" style="flex:1" onclick="doStake(1)">Застейкать</button><button class="btn sec" style="flex:1" onclick="doStake(0)">Вывести</button></div></div>
+ <div class="gl" style="padding:18px;margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Пул TON / USDT</b><span style="color:#34D399;font-weight:700">18.4% APR</span></div><div class="mut" style="font-size:13px;margin-top:4px">TVL $24.6M · комиссия 0.3% · DeDust</div><button class="btn sec" style="width:100%;margin-top:12px" onclick="toast('Добавление ликвидности — в разработке')">Добавить ликвидность</button></div>`}
+function calcSt(){const y=st.amt*.045*st.days/365;$('#stY').innerHTML=$m('+'+y.toFixed(4)+' TON ('+fm(y*PR.TON)+')');$('#stDl').textContent=st.days+' дн.'}
+function initDefi(){calcSt()}
+function doStake(i){const a=st.amt;if(i){if(!(a>0)||a>B().TON)return toast('Недостаточно TON');B().TON-=a;B().stTON+=a}else{const w=Math.min(a,B().stTON);if(!(w>0))return toast('Нечего выводить');B().stTON-=w;B().TON+=w}save();success(i?'Застейкано':'Выведено',render)}
+/* nft */
+const NFT=[['@crypto.t.me','Username','#0098EA,#6C5CE7'],['+888 0421 7733','Anonymous Number','#F59E0B,#EF4444'],['Plush Pepe #482','Telegram Gift','#34D399,#0098EA'],['Delicious Cake #91','Telegram Gift','#EC4899,#F59E0B'],['@wallet.t.me','Username','#6366F1,#06B6D4'],['Heart Locket #17','Telegram Gift','#F43F5E,#7C3AED']];
+function vNft(){const l=NFT.filter(n=>!(S.nftOut||[]).includes(n[0]));return`<h2 style="margin:8px 0 14px;font-size:22px">Коллекции</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${l.map((n,i)=>`<div class="gl" style="overflow:hidden" onclick="nftOpen(${NFT.indexOf(n)})"><div style="height:130px;background:linear-gradient(135deg,${n[2]});display:flex;align-items:center;justify-content:center;font-size:42px">${n[1]==='Telegram Gift'?'🎁':n[1]==='Username'?'@':'☎'}</div><div style="padding:10px 12px"><div style="font-weight:600;font-size:14px">${n[0]}</div><div class="mut" style="font-size:12px">${n[1]}</div></div></div>`).join('')||'<div class="mut">Коллекция пуста</div>'}</div>`}
+function nftOpen(i){const n=NFT[i];sheet(`<div style="height:160px;border-radius:20px;background:linear-gradient(135deg,${n[2]});display:flex;align-items:center;justify-content:center;font-size:56px">${n[1]==='Telegram Gift'?'🎁':n[1]==='Username'?'@':'☎'}</div><h3 style="margin:14px 0 2px;font-size:18px">${n[0]}</h3><div class="mut" style="font-size:13px;margin-bottom:14px">${n[1]}</div><button class="btn pri" style="width:100%" onclick="openSend('NFT','${n[0]}')">Отправить</button>`)}
+/* dapps */
+const DA=[['STON.fi','DEX','#0098EA'],['DeDust','DEX','#34D399'],['Getgems','NFT-маркет','#8B5CF6'],['Fragment','Юзернеймы и подарки','#F59E0B'],['Blum','Трейдинг','#E5E5E5']];
+function vDapps(){return`<h2 style="margin:8px 0 14px;font-size:22px">DApps</h2><input id="dq" placeholder="Поиск или URL" oninput="dFilter()"><div id="dl" style="margin-top:12px" class="gl"></div>`}
+function dFilter(){const q=($('#dq')?.value||'').toLowerCase();let l=DA.filter(d=>d[0].toLowerCase().includes(q));if(q&&/\./.test(q)&&!l.length)l=[[q.replace(/^https?:\/\//,''),'Внешний сервис','#0098EA']];
+ $('#dl').innerHTML='<div style="padding:0 16px">'+l.map(d=>`<div class="row" onclick="tonConnect('${d[0]}')"><div class="ico" style="background:${d[2]}33;color:${d[2]}">${d[0][0].toUpperCase()}</div><div style="flex:1"><b>${d[0]}</b><div class="mut" style="font-size:12px">${d[1]}</div></div><i data-lucide="chevron-right" width="18"></i></div>`).join('')+'</div>';lucide.createIcons()}
+function tonConnect(n){sheet(`<div style="text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:10px"><div class="ico" style="background:var(--ac);width:52px;height:52px">TON</div><span class="mut">⟷</span><div class="ico" style="background:rgba(255,255,255,.1);width:52px;height:52px">${n[0].toUpperCase()}</div></div>
+ <h3 style="margin:14px 0 4px;font-size:18px">Подключить к ${n}</h3><div class="mut" style="font-size:13px">TonConnect 2.0 · сервис увидит адрес и баланс ${short(A().a)}. Подтверждать операции вы будете сами.</div><button class="btn pri" style="width:100%;margin-top:18px" onclick="closeSh();success('Подключено к ${n}')">Подключить кошелёк</button><button class="btn sec" style="width:100%;margin-top:8px" onclick="closeSh()">Отмена</button></div>`)}
+/* settings */
+function settings(){sheet(`<h3 style="margin:0 0 12px;font-size:18px">Настройки</h3>
+ <div class="row" style="justify-content:space-between"><span>Сеть</span><span style="display:flex;gap:6px"><button class="chip ${S.net==='main'?'on':''}" onclick="setNet('main')">Mainnet</button><button class="chip ${S.net==='test'?'on':''}" style="${S.net==='test'?'background:#F59E0B;color:#000':''}" onclick="setNet('test')">Testnet</button></span></div>
+ <div class="row" style="justify-content:space-between"><span>Валюта</span><select style="width:100px" onchange="S.fiat=this.value;save();render()">${Object.keys(FX).map(k=>`<option ${k===S.fiat?'selected':''}>${k}</option>`).join('')}</select></div>
+ <div class="row" style="justify-content:space-between"><span>Биометрия</span><button class="chip ${S.bio?'on':''}" onclick="S.bio=!S.bio;if(S.bio)bioAuth(()=>{});save();settings()">${S.bio?'Вкл':'Выкл'}</button></div>
+ <div style="margin:6px 0"><div class="mut" style="font-size:12px;margin-bottom:4px">TonAPI ключ</div><input value="${S.key}" placeholder="AF..." onchange="S.key=this.value.trim();save();loadChain();toast('Ключ сохранён')"></div>
+ <button class="btn sec" style="width:100%;margin-top:8px" onclick="closeSh();setTimeout(()=>askPin('verify',()=>showSeedView(),'ПИН для просмотра сид-фразы'),300)">Показать сид-фразу</button>
+ <button class="btn" style="width:100%;margin-top:8px;background:#F8717122;color:#F87171" onclick="if(confirm('Удалить все кошельки с устройства?')){localStorage.removeItem('tw');location.reload()}">Выйти из кошелька</button>`)}
+function showSeedView(){sheet(`<h3 style="margin:0 0 12px;font-size:18px">Сид-фраза</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px">${A().mn.map((x,i)=>`<div class="gl" style="padding:7px 10px;border-radius:10px"><span class="mut">${i+1}.</span> ${x}</div>`).join('')}</div>`)}
+function setNet(n){S.net=n;save();H('medium');$('#glow').style.backgroundColor=n==='test'?'#F59E0B':'#0098EA';settings();loadChain()}
+/* boot */
+(async()=>{try{tonweb=new TonWeb(new TonWeb.HttpProvider('https://toncenter.com/api/v2/jsonRPC'))}catch(e){}
+ hide=!!S.hide;document.body.classList.toggle('hid',hide);
+ const go=async()=>{if(!S.accs.length){$('#app').style.display='block';const w=await(async()=>{let mn;try{mn=await TonWebMnemonic.generateMnemonic()}catch(e){mn=Array.from({length:24},(_,i)=>'word'+i)}return genWallet(mn)})();S.accs.push({n:'Кошелёк 1',mn:w.mn,a:w.a,u:w.u,b:demoB(),h:[{t:'in',tok:'TON',v:5,d:Date.now()-864e5,w:'EQBx…9f2A'},{t:'in',tok:'USDT',v:250,d:Date.now()-2e8,w:'UQCa…k31P'}],demo:true});save();start();showSeed(w)}else start();loadChain()};
+ lucide.createIcons();S.pin?askPin('enter',go):askPin('set',go)})();
+</script></body></html>
