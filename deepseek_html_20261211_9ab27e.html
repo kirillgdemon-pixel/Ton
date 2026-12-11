@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TON Watch — Premium Portfolio</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #000000;
+  --card: #0D0D0F;
+  --card-elevated: #141416;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #FFFFFF;
+  --text-secondary: #8E8E93;
+  --text-tertiary: #5C5C62;
+  --accent-green: #30D158;
+  --accent-red: #FF453A;
+  --accent-blue: #0098EA;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  --r-card: 20px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+html { height: 100%; background: var(--bg); }
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+#app { width: 100%; max-width: 440px; padding: 0 16px; display: flex; flex-direction: column; position: relative; }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 18px; gap: 12px; }
+.header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo-badge {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, #0098EA 0%, #0077C2 100%);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 152, 234, 0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.logo-badge svg { width: 22px; height: 22px; }
+.header-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.logo-text { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+.header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.demo-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+  padding: 5px 9px; border-radius: 8px;
+  background: rgba(255, 179, 0, 0.12); color: #FFB300;
+  border: 1px solid rgba(255, 179, 0, 0.25);
+  display: flex; align-items: center; gap: 4px;
+}
+.demo-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #FFB300; box-shadow: 0 0 6px #FFB300; }
+.demo-badge.live { background: rgba(48, 209, 88, 0.12); color: var(--accent-green); border-color: rgba(48, 209, 88, 0.25); }
+.demo-badge.live::before { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--card-elevated); color: var(--text-primary); border-color: var(--border-strong); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* Search */
+.search-section { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
+.search-input-wrap { flex: 1; position: relative; min-width: 0; }
+.search-input-wrap input {
+  width: 100%; height: 50px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 0 100px 0 16px;
+  color: var(--text-primary);
+  font-size: 13px; font-family: var(--font-mono); outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.search-input-wrap input::placeholder { color: var(--text-tertiary); font-family: var(--font-sans); font-size: 13px; }
+.search-input-wrap input:focus { border-color: rgba(0, 152, 234, 0.4); background: rgba(13, 13, 15, 0.9); box-shadow: 0 0 0 3px rgba(0, 152, 234, 0.1); }
+.btn-paste {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  height: 34px; padding: 0 11px; border-radius: 10px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+  color: var(--text-primary); font-size: 10.5px; font-weight: 600;
+  font-family: var(--font-sans); cursor: pointer;
+  display: flex; align-items: center; gap: 4px;
+  transition: all 0.2s; white-space: nowrap;
+}
+.btn-paste:hover { background: rgba(255,255,255,0.09); }
+.btn-paste:active { transform: translateY(-50%) scale(0.96); }
+.btn-paste svg { width: 12px; height: 12px; }
+.btn-clear {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.1); color: var(--text-secondary);
+  cursor: pointer; display: none; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.btn-clear:hover { background: rgba(255,255,255,0.18); color: var(--text-primary); }
+.btn-clear svg { width: 12px; height: 12px; }
+.search-input-wrap.has-text .btn-paste { display: none; }
+.search-input-wrap.has-text .btn-clear { display: flex; }
+.btn-search {
+  width: 50px; height: 50px; border-radius: 15px;
+  background: linear-gradient(135deg, #0098EA, #0077C2); border: none; color: white;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 152, 234, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: all 0.2s;
+}
+.btn-search:hover { box-shadow: 0 6px 18px rgba(0, 152, 234, 0.5), inset 0 1px 0 rgba(255,255,255,0.25); }
+.btn-search:active { transform: scale(0.94); }
+.btn-search svg { width: 20px; height: 20px; }
+
+/* Chips */
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 16px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 8px 14px;
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  white-space: nowrap; cursor: pointer; transition: all 0.2s;
+  flex-shrink: 0; display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-sans);
+}
+.chip:hover { background: var(--card-elevated); border-color: var(--border-strong); color: var(--text-primary); }
+.chip:active { transform: scale(0.96); }
+.chip svg { width: 12px; height: 12px; }
+
+/* Skeleton */
+.skeleton-wrap { display: none; flex-direction: column; gap: 12px; }
+.skeleton { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 20px; position: relative; overflow: hidden; }
+.skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent); animation: shimmer 1.6s infinite; }
+.skeleton-line { height: 12px; background: rgba(255,255,255,0.06); border-radius: 6px; margin-bottom: 10px; }
+.skeleton-line.w-30 { width: 30%; }
+.skeleton-line.w-50 { width: 50%; }
+.skeleton-line.w-70 { width: 70%; }
+.skeleton-line.w-100 { width: 100%; }
+.skeleton-line.h-32 { height: 32px; }
+.skeleton-line.h-44 { height: 44px; }
+.skeleton-line.mb-0 { margin-bottom: 0; }
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* Main */
+#mainContent { display: none; flex-direction: column; gap: 12px; }
+#mainContent.visible { display: flex; animation: slideUp 0.4s var(--smooth); }
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Balance Card */
+.balance-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 22px;
+  position: relative; overflow: hidden;
+}
+.balance-card::before {
+  content: ''; position: absolute; top: -120px; right: -120px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(0, 152, 234, 0.16), transparent 65%);
+  pointer-events: none;
+}
+.balance-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 152, 234, 0.4), transparent);
+}
+.balance-top { display: flex; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+.balance-main { min-width: 0; flex: 1; }
+.balance-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 6px; letter-spacing: 0.2px; }
+.balance-amount {
+  font-size: 34px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05;
+  font-variant-numeric: tabular-nums; margin-bottom: 10px; white-space: nowrap;
+}
+.balance-amount .dec { color: rgba(255,255,255,0.4); font-weight: 600; }
+.balance-change {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px; font-variant-numeric: tabular-nums;
+}
+.balance-change.positive { background: rgba(48, 209, 88, 0.12); color: var(--accent-green); }
+.balance-change.negative { background: rgba(255, 69, 58, 0.12); color: var(--accent-red); }
+.balance-change svg { width: 11px; height: 11px; }
+.balance-change .change-abs { opacity: 0.7; font-weight: 500; margin-left: 2px; }
+.balance-sparkline { width: 90px; height: 60px; flex-shrink: 0; margin-top: 4px; }
+.balance-address-row { margin-top: 18px; position: relative; z-index: 1; }
+.address-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 11px; padding: 8px 10px 8px 12px; max-width: 100%;
+}
+.address-pill > svg { color: var(--text-tertiary); flex-shrink: 0; width: 14px; height: 14px; }
+.address-pill .mono {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.copy-btn { background: transparent; border: none; color: var(--text-tertiary); cursor: pointer; padding: 3px; display: flex; transition: color 0.2s; flex-shrink: 0; }
+.copy-btn:hover { color: var(--text-primary); }
+.copy-btn svg { width: 13px; height: 13px; }
+.balance-actions { display: flex; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+.action-btn {
+  flex: 1; height: 38px; border-radius: 11px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  color: var(--text-secondary); font-size: 11.5px; font-weight: 600;
+  font-family: var(--font-sans); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.2s;
+}
+.action-btn:hover { background: rgba(255,255,255,0.07); color: var(--text-primary); border-color: var(--border-strong); }
+.action-btn:active { transform: scale(0.97); }
+.action-btn svg { width: 13px; height: 13px; }
+
+/* Tabs */
+.tabs-header {
+  display: flex; gap: 4px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 4px;
+}
+.tab-btn {
+  flex: 1; padding: 9px 0; border: none; background: transparent;
+  color: var(--text-secondary); font-size: 12.5px; font-weight: 600;
+  font-family: var(--font-sans); border-radius: 10px; cursor: pointer;
+  transition: all 0.25s;
+}
+.tab-btn.active {
+  background: rgba(255,255,255,0.08); color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.tab-btn:active { transform: scale(0.97); }
+
+/* Tab Panels */
+.tab-panel { display: none; flex-direction: column; gap: 8px; }
+.tab-panel.active { display: flex; animation: fadeSlide 0.3s var(--smooth); }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Token Item */
+.token-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.token-item:hover { background: var(--card-elevated); border-color: var(--border-strong); }
+.token-item:active { transform: scale(0.99); }
+.token-icon {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.token-icon svg { width: 100%; height: 100%; display: block; }
+.token-info { flex: 1; min-width: 0; }
+.token-name { font-size: 14.5px; font-weight: 600; line-height: 1.2; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.token-symbol { font-size: 11px; color: var(--text-tertiary); font-weight: 500; letter-spacing: 0.3px; }
+.token-balance { text-align: right; flex-shrink: 0; }
+.token-amount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+.token-usd-row { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.token-usd { font-size: 11.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.token-change { font-size: 10px; font-weight: 600; padding: 2px 5px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.token-change.positive { color: var(--accent-green); background: rgba(48, 209, 88, 0.1); }
+.token-change.negative { color: var(--accent-red); background: rgba(255, 69, 58, 0.1); }
+
+/* NFT */
+.nft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nft-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; cursor: pointer;
+  transition: all 0.2s;
+}
+.nft-card:hover { border-color: var(--border-strong); }
+.nft-card:active { transform: scale(0.98); }
+.nft-preview { width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.nft-preview svg { width: 100%; height: 100%; display: block; }
+.nft-info { padding: 11px 12px; }
+.nft-collection { font-size: 9.5px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; font-weight: 600; }
+.nft-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* History */
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.history-item:hover { background: var(--card-elevated); border-color: var(--border-strong); }
+.history-item:active { transform: scale(0.99); }
+.history-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.history-icon.received { background: rgba(48, 209, 88, 0.12); color: var(--accent-green); }
+.history-icon.sent { background: rgba(255, 69, 58, 0.12); color: var(--accent-red); }
+.history-icon.swap { background: rgba(0, 152, 234, 0.12); color: var(--accent-blue); }
+.history-icon.nft { background: rgba(175, 82, 222, 0.12); color: #AF52DE; }
+.history-icon svg { width: 16px; height: 16px; }
+.history-info { flex: 1; min-width: 0; }
+.history-type { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-time { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.history-amount { text-align: right; flex-shrink: 0; }
+.history-value { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.history-value.received { color: var(--accent-green); }
+.history-value.sent { color: var(--accent-red); }
+.history-value.swap, .history-value.nft { color: var(--text-primary); }
+.history-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; font-family: var(--font-mono); }
+
+/* Empty State */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-tertiary); font-size: 13px; }
+.empty-state svg { width: 40px; height: 40px; margin-bottom: 12px; opacity: 0.3; }
+
+/* ═══ Bottom Nav ═══ */
+.nav {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px;
+  background: rgba(25, 25, 28, 0.65);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50px;
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.7),
+    0 2px 8px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.4);
+  z-index: 1000;
+}
+.nav::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 15%; right: 15%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  z-index: 3;
+  pointer-events: none;
+}
+.nav-btn {
+  position: relative;
+  height: 52px;
+  width: 60px;
+  padding-left: 20px;
+  gap: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 26px;
+  z-index: 2;
+  cursor: pointer;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    width 0.55s var(--spring),
+    padding-left 0.55s var(--spring),
+    gap 0.55s var(--spring),
+    color 0.35s var(--smooth);
+}
+.nav-btn svg {
+  width: 20px; height: 20px; flex-shrink: 0;
+  transition: transform 0.35s var(--spring);
+}
+.nav-btn .label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.55s var(--spring), opacity 0.35s var(--smooth);
+}
+.nav-btn.active {
+  width: 140px;
+  padding-left: 18px;
+  gap: 8px;
+  color: var(--text-primary);
+}
+.nav-btn.active .label { max-width: 100px; opacity: 1; }
+.nav-btn.active svg { transform: scale(1.05); }
+
+/* Mercury — pure CSS metallic, no backdrop-filter */
+.mercury {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 52px;
+  width: 140px;
+  border-radius: 26px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.48) 0%, transparent 55%),
+    radial-gradient(ellipse at 78% 88%, rgba(140,155,180,0.30) 0%, transparent 60%),
+    linear-gradient(160deg,
+      rgba(190,205,225,0.36) 0%,
+      rgba(95,105,125,0.22) 45%,
+      rgba(55,60,75,0.16) 100%);
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow:
+    0 0 22px rgba(160,175,200,0.16),
+    inset 0 1px 1px rgba(255,255,255,0.4),
+    inset 0 -1px 2px rgba(0,0,0,0.35),
+    inset 1px 0 1px rgba(255,255,255,0.12);
+  will-change: transform, width;
+  transform: translateX(6px);
+  overflow: hidden;
+}
+.mercury::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255,255,255,0.14) 40%,
+    transparent 55%,
+    rgba(180,200,230,0.10) 75%,
+    transparent 90%
+  );
+  animation: sheen 5s ease-in-out infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.mercury::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 22%;
+  right: 22%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%, 100% { opacity: 0.45; transform: translateX(-8%); }
+  50% { opacity: 1; transform: translateX(8%); }
+}
+
+/* Bottom Sheet */
+.sheet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s var(--smooth);
+  z-index: 2000;
+}
+.sheet-overlay.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  background: #0D0D0F;
+  border-radius: 28px 28px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  transition: transform 0.42s cubic-bezier(0.32, 1.2, 0.5, 1);
+  z-index: 2001;
+  overflow-y: auto;
+  padding: 12px 20px calc(28px + env(safe-area-inset-bottom));
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.6);
+}
+.sheet-overlay.open .sheet { transform: translate(-50%, 0); }
+.sheet-handle { width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.2); margin: 0 auto 18px; }
+.sheet-title { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 18px; }
+.sheet-body { display: flex; flex-direction: column; gap: 12px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.field-input {
+  width: 100%; height: 46px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0 14px;
+  color: var(--text-primary); font-size: 13px; font-family: var(--font-mono);
+  outline: none; transition: all 0.2s;
+}
+.field-input:focus { border-color: rgba(0, 152, 234, 0.4); box-shadow: 0 0 0 3px rgba(0, 152, 234, 0.1); }
+.field-input::placeholder { color: var(--text-tertiary); }
+.field-hint { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.field-hint a { color: var(--accent-blue); text-decoration: none; }
+.field-hint a:hover { text-decoration: underline; }
+.sheet-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.btn-primary {
+  height: 48px; border-radius: 13px; border: none;
+  background: linear-gradient(135deg, #0098EA, #0077C2);
+  color: white; font-size: 14px; font-weight: 600;
+  font-family: var(--font-sans); cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(0, 152, 234, 0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-primary:hover { box-shadow: 0 6px 18px rgba(0, 152, 234, 0.45), inset 0 1px 0 rgba(255,255,255,0.2); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary {
+  height: 46px; border-radius: 13px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); font-size: 13px; font-weight: 600;
+  font-family: var(--font-sans); cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+.btn-secondary:active { transform: scale(0.98); }
+
+.detail-token-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 16px; margin-bottom: 8px;
+}
+.detail-token-header .token-icon { width: 52px; height: 52px; }
+.detail-token-meta { min-width: 0; }
+.detail-token-symbol { font-size: 16px; font-weight: 700; }
+.detail-token-name { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.detail-rows { display: flex; flex-direction: column; }
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; gap: 12px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row > span:first-child { color: var(--text-secondary); flex-shrink: 0; }
+.detail-row > span:last-child {
+  font-family: var(--font-mono); font-size: 12.5px;
+  text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; display: flex; align-items: center; gap: 6px; justify-content: flex-end;
+}
+.mini-copy {
+  background: rgba(255,255,255,0.08); border: none; color: var(--text-secondary);
+  padding: 3px 6px; border-radius: 5px; font-size: 9px;
+  font-family: var(--font-sans); font-weight: 600; cursor: pointer; flex-shrink: 0;
+}
+.mini-copy:hover { background: rgba(255,255,255,0.15); color: var(--text-primary); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%) translateY(16px);
+  background: rgba(30, 30, 35, 0.92);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-primary); font-size: 13px; font-weight: 500;
+  padding: 10px 18px; border-radius: 20px;
+  opacity: 0; transition: all 0.32s var(--spring);
+  pointer-events: none; z-index: 3000;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 380px) {
+  .balance-amount { font-size: 30px; }
+  .balance-sparkline { width: 74px; height: 52px; }
+  .nav-btn { height: 50px; width: 54px; padding-left: 17px; }
+  .nav-btn.active { width: 124px; height: 50px; padding-left: 16px; }
+  .nav-btn.active .label { font-size: 12.5px; max-width: 84px; }
+  .mercury { height: 50px; }
+  .balance-card { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L5 7.5v9L12 21l7-4.5v-9L12 3z" fill="white" fill-opacity="0.95"/>
+          <path d="M12 3v18M5 7.5l7 4.5 7-4.5" stroke="#0077C2" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <div class="logo-text">TON Watch</div>
+        <div class="logo-sub">Portfolio Viewer</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="demo-badge" id="demoBadge">DEMO</div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="search-section">
+    <div class="search-input-wrap" id="searchWrap">
+      <input type="text" id="addressInput" placeholder="UQ... или EQ..." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+      <button class="btn-paste" id="pasteBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        Вставить
+      </button>
+      <button class="btn-clear" id="clearBtn" aria-label="Очистить">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <button class="btn-search" id="searchBtn" aria-label="Загрузить">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-4-4"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="chips">
+    <button class="chip" data-address="EQDYzZmfsrGzhObKJUw4gzdeIxEai3jAFbiGKGwxvxHinaPP">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+      Дуров
+    </button>
+    <button class="chip" data-address="EQASuu09tnntWDloqkWHHkCIuydwjkdGeYl4UdWAAP-NJFXj">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+      TON Foundation
+    </button>
+    <button class="chip" data-address="DEMO">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Demo Whale
+    </button>
+  </div>
+
+  <div class="skeleton-wrap" id="skeleton">
+    <div class="skeleton">
+      <div class="skeleton-line w-30"></div>
+      <div class="skeleton-line h-44 w-70"></div>
+      <div class="skeleton-line w-50"></div>
+      <div class="skeleton-line h-32 w-100 mb-0"></div>
+    </div>
+    <div class="skeleton">
+      <div class="skeleton-line w-50"></div>
+      <div class="skeleton-line w-100"></div>
+      <div class="skeleton-line w-70 mb-0"></div>
+    </div>
+    <div class="skeleton">
+      <div class="skeleton-line w-70"></div>
+      <div class="skeleton-line w-100 mb-0"></div>
+    </div>
+  </div>
+
+  <main id="mainContent">
+    <div class="balance-card">
+      <div class="balance-top">
+        <div class="balance-main">
+          <div class="balance-label">Общий баланс</div>
+          <div class="balance-amount" id="balAmount">
+            <span class="int">$0</span><span class="dec">.00</span>
+          </div>
+          <div class="balance-change positive" id="balChange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            <span id="balChangePct">+0.00%</span>
+            <span class="change-abs" id="balChangeAbs">+$0.00</span>
+          </div>
+        </div>
+        <div class="balance-sparkline" id="sparkline"></div>
+      </div>
+      <div class="balance-address-row">
+        <div class="address-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 10h18"/>
+          </svg>
+          <span class="mono" id="displayAddr">—</span>
+          <button class="copy-btn" id="copyAddr" aria-label="Копировать">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="balance-actions">
+        <button class="action-btn" id="refreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Обновить
+        </button>
+        <button class="action-btn" id="shareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98m0-10.98-6.83 3.98"/></svg>
+          Поделиться
+        </button>
+        <button class="action-btn" id="explorerBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Explorer
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs-header">
+      <button class="tab-btn active" data-tab="overview">Активы</button>
+      <button class="tab-btn" data-tab="nft">NFT</button>
+      <button class="tab-btn" data-tab="history">История</button>
+    </div>
+
+    <div class="tab-panel active" id="panelOverview" data-tab="overview"></div>
+    <div class="tab-panel" id="panelNft" data-tab="nft"></div>
+    <div class="tab-panel" id="panelHistory" data-tab="history"></div>
+  </main>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="nav-btn active" data-tab="overview" aria-label="Обзор">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <span class="label">Обзор</span>
+  </button>
+  <button class="nav-btn" data-tab="nft" aria-label="NFT">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="m21 15-5-5L5 21"/>
+    </svg>
+    <span class="label">NFT</span>
+  </button>
+  <button class="nav-btn" data-tab="history" aria-label="История">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </svg>
+    <span class="label">История</span>
+  </button>
+  <div class="mercury" id="mercury"></div>
+</nav>
+
+<div class="sheet-overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title">Настройки</h2>
+    <div class="sheet-body">
+      <div>
+        <div class="field-label">TonAPI Key</div>
+        <input type="password" class="field-input" id="apiKeyInput" placeholder="eyJhbGciOiJIUzI1NiIs...">
+      </div>
+      <p class="field-hint">
+        Получите бесплатный ключ в <a href="https://t.me/tonapibot" target="_blank" rel="noopener">@tonapibot</a>.
+        Без ключа приложение работает в demo-режиме с реалистичными данными.
+      </p>
+      <div class="sheet-buttons">
+        <button class="btn-primary" id="saveKeyBtn">Сохранить ключ</button>
+        <button class="btn-secondary" id="clearKeyBtn">Удалить ключ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-overlay" id="detailOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="detailTitle"></h2>
+    <div class="sheet-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+const TONAPI = 'https://tonapi.io/v2';
+const ADDR_REGEX = /^(EQ|UQ|0:)[A-Za-z0-9_\-:]{46,66}$/;
+const LS_KEY = 'tonwatch_apikey';
+const LS_ADDR = 'tonwatch_lastaddr';
+
+let currentAddress = null;
+let currentData = null;
+let navActiveIndex = 0;
+let isFetching = false;
+let isDemoMode = false;
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+const addressInput = $('#addressInput');
+const searchWrap = $('#searchWrap');
+const pasteBtn = $('#pasteBtn');
+const clearBtn = $('#clearBtn');
+const searchBtn = $('#searchBtn');
+const settingsBtn = $('#settingsBtn');
+const demoBadge = $('#demoBadge');
+const skeleton = $('#skeleton');
+const mainContent = $('#mainContent');
+const balAmount = $('#balAmount');
+const balChange = $('#balChange');
+const balChangePct = $('#balChangePct');
+const balChangeAbs = $('#balChangeAbs');
+const sparkline = $('#sparkline');
+const displayAddr = $('#displayAddr');
+const copyAddr = $('#copyAddr');
+const refreshBtn = $('#refreshBtn');
+const shareBtn = $('#shareBtn');
+const explorerBtn = $('#explorerBtn');
+const panelOverview = $('#panelOverview');
+const panelNft = $('#panelNft');
+const panelHistory = $('#panelHistory');
+const tabBtns = $$('.tab-btn');
+const navBtns = $$('.nav-btn');
+const nav = $('#nav');
+const mercury = $('#mercury');
+const settingsOverlay = $('#settingsOverlay');
+const apiKeyInput = $('#apiKeyInput');
+const saveKeyBtn = $('#saveKeyBtn');
+const clearKeyBtn = $('#clearKeyBtn');
+const detailOverlay = $('#detailOverlay');
+const detailTitle = $('#detailTitle');
+const detailBody = $('#detailBody');
+const toast = $('#toast');
+
+// ═══ Token Logos ═══
+const TOKEN_LOGOS = {
+  TON: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ton-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31A9FF"/><stop offset="1" stop-color="#0077C2"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#ton-bg)"/><path d="M20 9L11 15.5v9L20 31l9-6.5v-9L20 9z" fill="white" fill-opacity="0.95"/><path d="M20 9v22M11 15.5l9 5.5 9-5.5" stroke="#0077C2" stroke-width="0.5" opacity="0.4"/></svg>`,
+  USDT: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="usdt-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2BB080"/><stop offset="1" stop-color="#169C6C"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#usdt-bg)"/><path d="M20 7l-9 4.5v8.5c0 6 4 10.5 9 13 5-2.5 9-7 9-13v-8.5L20 7z" fill="white"/><path d="M13 17h14M14 20h12M20 17v11" stroke="#169C6C" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  NOT: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="not-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A1A1A"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#not-bg)"/><path d="M20 8l-3 12h-6l9 12 9-12h-6L20 8z" fill="white"/><path d="M20 8l-3 12h6L20 8z" fill="white" fill-opacity="0.6"/></svg>`,
+  DOGS: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dogs-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A4C"/><stop offset="1" stop-color="#E55A2B"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#dogs-bg)"/><path d="M11 30c0-4.5 1.5-8 4.5-10L14 16l4-2.5 2.5 3h2.5L25.5 13l3.5 2.5-1.5 4.5c3 2 4.5 5.5 4.5 10H11z" fill="white"/><circle cx="17" cy="24" r="1.3" fill="#E55A2B"/><circle cx="26" cy="24" r="1.3" fill="#E55A2B"/><path d="M19 27h5" stroke="#E55A2B" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  STON: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ston-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC14D"/><stop offset="1" stop-color="#FF7A00"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="#0F0F10"/><path d="M20 9l-9 5v12l9 5 9-5V14l-9-5z" fill="url(#ston-bg)"/><path d="M20 9v22M11 14l9 5 9-5" stroke="#0F0F10" stroke-width="0.6" opacity="0.5"/></svg>`,
+  SCALE: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="scale-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A855F7"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#scale-bg)"/><path d="M10 29l6-9 5 5 9-13" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="29" r="1.8" fill="white"/><circle cx="30" cy="12" r="1.8" fill="white"/></svg>`,
+  GRAM: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gram-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00A5FF"/><stop offset="1" stop-color="#005C99"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#gram-bg)"/><path d="M26 15.5c-1.5-2-5.5-2.5-7.5-.5s-2 6 0.5 7.5c2 1.2 4.5.8 6-.8V20h-5" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  HYDRA: `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hydra-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E0B8"/><stop offset="1" stop-color="#00857A"/></linearGradient></defs><rect width="40" height="40" rx="20" fill="url(#hydra-bg)"/><path d="M11 12c2 5 5 8 9 9-4 1-7 4-9 9M29 12c-2 5-5 8-9 9 4 1 7 4 9 9" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="21" r="3" fill="white"/></svg>`
+};
+
+// ═══ Utility ═══
+function shortAddr(a) {
+  if (!a) return '—';
+  if (a.length <= 16) return a;
+  return a.slice(0, 5) + '…' + a.slice(-4);
+}
+function fmt(n, d = 2) {
+  if (n == null || isNaN(n)) return '0';
+  if (n >= 1e9) return (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e4) return n.toLocaleString('en-US', {maximumFractionDigits: 0});
+  return n.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+}
+function fmtUsd(n) {
+  if (n == null || isNaN(n)) return '$0.00';
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); showToast('Скопировано'); }
+  catch { showToast('Не удалось скопировать'); }
+}
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function getTokenSvg(symbol, fallback) {
+  if (symbol && TOKEN_LOGOS[symbol.toUpperCase()]) return TOKEN_LOGOS[symbol.toUpperCase()];
+  const sym = (symbol || fallback || '?').toUpperCase();
+  const initials = sym.slice(0, 3);
+  const h = hashStr(sym);
+  const hue1 = h % 360;
+  const hue2 = (hue1 + 50) % 360;
+  const hue3 = (hue1 + 180) % 360;
+  const id = 'ta' + h;
+  return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${id}g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="hsl(${hue1},65%,45%)"/>
+        <stop offset="1" stop-color="hsl(${hue2},65%,30%)"/>
+      </linearGradient>
+      <radialGradient id="${id}g2" cx="30%" cy="20%" r="60%">
+        <stop offset="0" stop-color="hsl(${hue3},70%,55%)" stop-opacity="0.7"/>
+        <stop offset="1" stop-color="transparent" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="${id}g3" cx="75%" cy="80%" r="50%">
+        <stop offset="0" stop-color="hsl(${hue2},80%,60%)" stop-opacity="0.4"/>
+        <stop offset="1" stop-color="transparent" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="40" height="40" rx="20" fill="url(#${id}g1)"/>
+    <rect width="40" height="40" rx="20" fill="url(#${id}g2)"/>
+    <rect width="40" height="40" rx="20" fill="url(#${id}g3)"/>
+    <text x="20" y="25" text-anchor="middle" font-family="Inter, sans-serif"
+      font-size="${initials.length >= 3 ? 11 : 14}" font-weight="700" fill="white" letter-spacing="-0.5">${initials}</text>
+  </svg>`;
+}
+
+// ═══ Sparkline ═══
+function generateSparkData(change) {
+  const pts = [];
+  let v = 0.5;
+  const trend = (change / 100) * 0.4;
+  for (let i = 0; i < 8; i++) {
+    v += (Math.random() - 0.5) * 0.12 + trend / 8;
+    v = Math.max(0.15, Math.min(0.85, v));
+    pts.push(v);
+  }
+  pts[pts.length - 1] = Math.max(0.15, Math.min(0.85, 0.5 + trend * 0.8));
+  return pts;
+}
+function buildSparklineSvg(vals, w, h, positive) {
+  const n = vals.length;
+  const step = w / (n - 1);
+  const pts = vals.map((v, i) => [i * step, h - v * h]);
+  let d = `M ${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < n; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const cx = (x0 + x1) / 2;
+    d += ` C ${cx.toFixed(2)},${y0.toFixed(2)} ${cx.toFixed(2)},${y1.toFixed(2)} ${x1.toFixed(2)},${y1.toFixed(2)}`;
+  }
+  const areaD = `${d} L ${w},${h} L 0,${h} Z`;
+  const col = positive ? '#30D158' : '#FF453A';
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible">
+    <defs><linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${col}" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="${col}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaD}" fill="url(#spGrad)"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${pts[n-1][0]}" cy="${pts[n-1][1]}" r="2.8" fill="${col}"/>
+    <circle cx="${pts[n-1][0]}" cy="${pts[n-1][1]}" r="5" fill="${col}" opacity="0.15"/>
+  </svg>`;
+}
+
+// ═══ Mercury ═══
+const mercuryState = { left: 6, width: 140 };
+
+function trackMercury() {
+  const btn = navBtns[navActiveIndex];
+  if (!btn) return;
+  const navR = nav.getBoundingClientRect();
+  const btnR = btn.getBoundingClientRect();
+  const targetL = btnR.left - navR.left;
+  const targetW = btnR.width;
+
+  const LERP = 0.32;
+  mercuryState.left += (targetL - mercuryState.left) * LERP;
+  mercuryState.width += (targetW - mercuryState.width) * LERP;
+
+  mercury.style.transform = `translateX(${mercuryState.left}px)`;
+  mercury.style.width = mercuryState.width + 'px';
+
+  const dL = Math.abs(targetL - mercuryState.left);
+  const dW = Math.abs(targetW - mercuryState.width);
+  if (dL > 0.15 || dW > 0.15) {
+    mercury._raf = requestAnimationFrame(trackMercury);
+  } else {
+    mercuryState.left = targetL;
+    mercuryState.width = targetW;
+    mercury.style.transform = `translateX(${targetL}px)`;
+    mercury.style.width = targetW + 'px';
+    mercury._raf = null;
+  }
+}
+
+function startTracking() {
+  if (mercury._raf) cancelAnimationFrame(mercury._raf);
+  trackMercury();
+}
+
+function triggerMercuryPulse() {
+  mercury.animate([
+    { filter: 'brightness(1)' },
+    { filter: 'brightness(1.35)', offset: 0.35 },
+    { filter: 'brightness(1)' }
+  ], { duration: 520, easing: 'ease-out' });
+}
+
+// ═══ Tab Switching ═══
+function switchTab(tabId) {
+  const idx = ['overview', 'nft', 'history'].indexOf(tabId);
+  if (idx < 0) return;
+
+  tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  navBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tab === tabId));
+
+  if (idx !== navActiveIndex) {
+    navActiveIndex = idx;
+    startTracking();
+    triggerMercuryPulse();
+  }
+}
+
+// ═══ Sheets ═══
+function openSheet(el) { el.classList.add('open'); }
+function closeSheet(el) { el.classList.remove('open'); }
+[settingsOverlay, detailOverlay].forEach(o => {
+  o.addEventListener('click', (e) => { if (e.target === o) closeSheet(o); });
+});
+
+function bindMiniCopy() {
+  $$('.mini-copy', detailBody).forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy));
+  });
+}
+
+function openTokenDetail(token) {
+  const change = token.change24h || 0;
+  const changeSign = change >= 0 ? '+' : '';
+  detailTitle.textContent = token.name || token.symbol;
+  detailBody.innerHTML = `
+    <div class="detail-token-header">
+      <div class="token-icon">${getTokenSvg(token.symbol)}</div>
+      <div class="detail-token-meta">
+        <div class="detail-token-symbol">${token.symbol}</div>
+        <div class="detail-token-name">${token.name || token.symbol}</div>
+      </div>
+    </div>
+    <div class="detail-rows">
+      <div class="detail-row"><span>Баланс</span><span>${fmt(token.amount, token.amount < 1 ? 6 : token.amount < 100 ? 4 : 2)} ${token.symbol}</span></div>
+      <div class="detail-row"><span>Стоимость</span><span>${fmtUsd(token.usd)}</span></div>
+      ${token.priceUsd ? `<div class="detail-row"><span>Цена</span><span>${fmtUsd(token.priceUsd)}</span></div>` : ''}
+      ${change !== 0 ? `<div class="detail-row"><span>Изм. 24ч</span><span style="color:${change >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${changeSign}${change.toFixed(2)}%</span></div>` : ''}
+      ${token.contract ? `<div class="detail-row"><span>Контракт</span><span>${shortAddr(token.contract)}<button class="mini-copy" data-copy="${token.contract}">COPY</button></span></div>` : ''}
+    </div>`;
+  bindMiniCopy();
+  openSheet(detailOverlay);
+}
+
+function openTxDetail(tx) {
+  const typeLabel = tx.type === 'received' ? 'Получено' : tx.type === 'sent' ? 'Отправлено' : tx.type === 'swap' ? 'Свап' : 'NFT';
+  detailTitle.textContent = typeLabel;
+  detailBody.innerHTML = `
+    <div class="detail-rows">
+      <div class="detail-row"><span>Сумма</span><span>${tx.amount || '—'}</span></div>
+      <div class="detail-row"><span>Время</span><span>${tx.time || '—'}</span></div>
+      <div class="detail-row"><span>${tx.type === 'received' ? 'От' : 'Кому'}</span><span>${shortAddr(tx.counterparty || '—')}</span></div>
+      ${tx.hash ? `<div class="detail-row"><span>Хэш</span><span>${shortAddr(tx.hash)}<button class="mini-copy" data-copy="${tx.hash}">COPY</button></span></div>` : ''}
+    </div>`;
+  bindMiniCopy();
+  openSheet(detailOverlay);
+}
+
+// ═══ Demo Data ═══
+const DEMO_TOKENS = [
+  { symbol: 'TON', name: 'Toncoin', amount: 28000.42, priceUsd: 0.7784, usd: 21797.37, change24h: 2.29, contract: null },
+  { symbol: 'USDT', name: 'Tether USD', amount: 12000, priceUsd: 1.0002, usd: 12002.40, change24h: 0.01, contract: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs' },
+  { symbol: 'NOT', name: 'Notcoin', amount: 480000, priceUsd: 0.0084, usd: 4032.00, change24h: 5.42, contract: 'EQAvlWFDxGF2lXm67y4yzC17wYKD9A0guwPkMs1gOsM__NOT' },
+  { symbol: 'DOGS', name: 'Dogs', amount: 1850000, priceUsd: 0.0021, usd: 3885.00, change24h: -3.18, contract: 'EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS' },
+  { symbol: 'STON', name: 'STON.fi', amount: 12400, priceUsd: 0.24, usd: 2976.00, change24h: 1.87, contract: 'EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO' },
+  { symbol: 'SCALE', name: 'Scaleton', amount: 34000, priceUsd: 0.062, usd: 2108.00, change24h: -1.12, contract: 'EQBlqsm144Dq6SjbPI4jjZvA1hqTIP3CvHovbIfW_t-SCALE' },
+  { symbol: 'GRAM', name: 'Gram', amount: 1200, priceUsd: 1.42, usd: 1704.00, change24h: 4.51, contract: 'EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O' },
+  { symbol: 'HYDRA', name: 'Hydra', amount: 340, priceUsd: 1.74, usd: 591.60, change24h: 0.85, contract: null }
+];
+const DEMO_NFTS = [
+  { name: 'durov', collection: 'Telegram Usernames', gradient: ['#1a1a2e','#16213e'], shape: 'user' },
+  { name: '+888', collection: 'Anonymous Numbers', gradient: ['#2d1b69','#11001c'], shape: 'hex' },
+  { name: 'tonwatch.ton', collection: 'TON DNS', gradient: ['#0f3460','#16213e'], shape: 'globe' },
+  { name: 'Whale #0042', collection: 'TON Whales', gradient: ['#1b1b2f','#2d1b69'], shape: 'wave' }
+];
+const DEMO_HISTORY = [
+  { type: 'received', label: 'Получено TON', amount: '+ 245.80 TON', time: 'Сегодня, 14:32', counterparty: 'UQBF8iMF3nMhQ7xYz4KLq2pW9vB6cNzJrT1aE5uXhKoL_7cM', hash: 'aBc123XyZ789DeF456GhJ012kLmNoPqRsTuVwXyZ' },
+  { type: 'swap', label: 'Свап на STON.fi', amount: '−500 TON → +1,942 USDT', time: 'Сегодня, 11:08', counterparty: 'EQD_9xJ2bbSTONfiSwapAmm', hash: 'sWap9xQ2mnOp345qRsT678uVwXyZ901aBcDeFgHiJ' },
+  { type: 'received', label: 'Получено USDT', amount: '+ 2,500 USDT', time: 'Сегодня, 09:41', counterparty: 'EQASuu09tnntWDloqkWHHkCIuydwjkdGeYl4UdWAAP-NJFXj', hash: 'uSdT1aBcDeF2GhJ3kLmN4pQrS5tUvW6xYzA7bCdE' },
+  { type: 'nft', label: 'Куплен NFT', amount: 'durov.ton', time: 'Вчера, 22:17', counterparty: 'EQNFT_Marketplace_GetGems', hash: 'nFt9mQ2pRsT345uVwXyZ678aBcDeFgHiJkL012mN' },
+  { type: 'sent', label: 'Отправлено TON', amount: '− 12.50 TON', time: 'Вчера, 19:05', counterparty: 'EQDYzZmfsrGzhObKJUw4gzdeIxEai3jAFbiGKGwxvxHinaPP', hash: 'sEnT5xY2aBcDe345FgHiJ678kLmNoPqRsTuVwXyZa' },
+  { type: 'swap', label: 'Свап на DeDust', amount: '−800 NOT → +6.72 TON', time: 'Вчера, 16:44', counterparty: 'EQDeDustSwapRouter_Amm', hash: 'dEdU1sT2aBcDe345FgHiJ678kLmNoPqRsTuVwXyZ' },
+  { type: 'received', label: 'Получено NOT', amount: '+ 15,000 NOT', time: '10 дек, 20:12', counterparty: 'EQAvlWFDxGF2lXm67y4yzC17wYKD9A0guwPkMs1gOsM__NOT', hash: 'nOt9aBcDeF123GhJ4kLm5NpQr6StUv7WxYzA8bCdE' }
+];
+
+function buildDemoData(address) {
+  const totalUsd = DEMO_TOKENS.reduce((s, t) => s + t.usd, 0);
+  const changePct = 2.29;
+  return {
+    address,
+    priceUsd: 0.7784,
+    balanceTon: DEMO_TOKENS[0].amount,
+    totalUsd,
+    change24h: changePct,
+    changeAbs: totalUsd * changePct / 100,
+    tokens: DEMO_TOKENS.map(t => ({ ...t })),
+    nfts: DEMO_NFTS.map(n => ({ ...n })),
+    history: DEMO_HISTORY.map(h => ({ ...h })),
+    spark: generateSparkData(changePct)
+  };
+}
+
+// ═══ API ═══
+function getApiKey() { return localStorage.getItem(LS_KEY) || ''; }
+
+async function apiFetch(path, timeout = 10000) {
+  const key = getApiKey();
+  const headers = {};
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const res = await fetch(TONAPI + path, { headers, signal: ctrl.signal });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+async function fetchRealWallet(address) {
+  const results = await Promise.allSettled([
+    apiFetch(`/accounts/${address}`),
+    apiFetch(`/accounts/${address}/jettons?currencies=usd`),
+    apiFetch(`/accounts/${address}/events?limit=15`),
+    apiFetch(`/accounts/${address}/nfts?limit=4`),
+    apiFetch(`/rates?tokens=ton&currencies=usd`)
+  ]);
+  const [accR, jetR, evtR, nftR, rateR] = results;
+
+  if (results.every(r => r.status === 'rejected')) throw new Error('All endpoints failed');
+
+  const data = { address, priceUsd: 0.7784, balanceTon: 0, totalUsd: 0, change24h: 0, changeAbs: 0, tokens: [], nfts: [], history: [], spark: null };
+
+  if (rateR.status === 'fulfilled' && rateR.value?.rates?.TON?.prices?.USD) {
+    data.priceUsd = rateR.value.rates.TON.prices.USD;
+    const diff = rateR.value.rates.TON.diff_24h?.USD;
+    if (diff) {
+      const n = parseFloat(String(diff).replace(/[+%]/g, ''));
+      if (!isNaN(n)) data.change24h = n;
+    }
+  }
+
+  if (accR.status === 'fulfilled' && accR.value?.balance != null) {
+    try { data.balanceTon = Number(BigInt(accR.value.balance)) / 1e9; } catch {}
+  }
+
+  data.tokens.push({
+    symbol: 'TON', name: 'Toncoin',
+    amount: data.balanceTon,
+    priceUsd: data.priceUsd,
+    usd: data.balanceTon * data.priceUsd,
+    change24h: data.change24h,
+    contract: null
+  });
+
+  if (jetR.status === 'fulfilled' && Array.isArray(jetR.value?.balances)) {
+    for (const jb of jetR.value.balances) {
+      const meta = jb.jetton || {};
+      const decimals = meta.decimals ?? 9;
+      let amount = 0;
+      try { amount = Number(BigInt(jb.balance || 0)) / Math.pow(10, decimals); } catch {}
+      const price = jb.price?.prices?.USD ?? 0;
+      const diff = jb.price?.diff_24h?.USD ?? 0;
+      let chg = 0;
+      if (diff) {
+        const n = parseFloat(String(diff).replace(/[+%]/g, ''));
+        if (!isNaN(n)) chg = n;
+      }
+      data.tokens.push({
+        symbol: meta.symbol || '???',
+        name: meta.name || 'Unknown Token',
+        amount,
+        priceUsd: price,
+        usd: amount * price,
+        change24h: chg,
+        contract: meta.address || null
+      });
+    }
+  }
+
+  data.tokens.sort((a, b) => (b.usd || 0) - (a.usd || 0));
+
+  if (nftR.status === 'fulfilled' && Array.isArray(nftR.value?.nft_items)) {
+    const gradients = [['#1a1a2e','#16213e'],['#2d1b69','#11001c'],['#0f3460','#16213e'],['#1b1b2f','#2d1b69']];
+    const shapes = ['user','hex','globe','wave'];
+    data.nfts = nftR.value.nft_items.slice(0, 4).map((it, i) => ({
+      name: it.metadata?.name || `#${it.index ?? i}`,
+      collection: it.collection?.name || it.metadata?.collection || 'NFT',
+      gradient: gradients[i % gradients.length],
+      shape: shapes[i % shapes.length]
+    }));
+  }
+
+  if (evtR.status === 'fulfilled' && Array.isArray(evtR.value?.events)) {
+    const nftKeyword = /nft|collectible|purchase/i;
+    const swapKeyword = /swap|dex|ston|dedust|trade/i;
+    for (const ev of evtR.value.events.slice(0, 10)) {
+      const action = ev.actions?.[0] || {};
+      const simple = ev.simple_preview || {};
+      const desc = (simple.description || '').toLowerCase();
+      const valStr = simple.value || '';
+      const isReceived = valStr.startsWith('+') || desc.includes('received');
+      const type = nftKeyword.test(desc) ? 'nft'
+        : swapKeyword.test(desc) ? 'swap'
+        : isReceived ? 'received' : 'sent';
+
+      const ts = ev.timestamp ? new Date(ev.timestamp * 1000) : new Date();
+      const timeStr = ts.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' +
+                      ts.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const counterparty = action.TonTransfer?.recipient?.address
+        || action.TonTransfer?.sender?.address
+        || action.JettonTransfer?.recipient?.address
+        || '—';
+      data.history.push({
+        type,
+        label: type === 'received' ? 'Получено' : type === 'sent' ? 'Отправлено' : type === 'swap' ? 'Свап' : 'NFT',
+        amount: simple.value || '—',
+        time: timeStr,
+        counterparty,
+        hash: ev.event_id || null
+      });
+    }
+  }
+
+  data.totalUsd = data.tokens.reduce((s, t) => s + (t.usd || 0), 0);
+  data.changeAbs = data.totalUsd * data.change24h / 100;
+  data.spark = generateSparkData(data.change24h);
+  return data;
+}
+
+// ═══ Render ═══
+function renderBalance(data) {
+  const total = data.totalUsd || 0;
+  const intPart = Math.floor(total).toLocaleString('en-US');
+  const decPart = '.' + Math.floor((total % 1) * 100).toString().padStart(2, '0');
+  balAmount.innerHTML = `<span class="int">$${intPart}</span><span class="dec">${decPart}</span>`;
+
+  const chg = data.change24h || 0;
+  const chgAbs = data.changeAbs || 0;
+  balChange.className = 'balance-change ' + (chg >= 0 ? 'positive' : 'negative');
+  balChange.querySelector('svg').innerHTML = chg >= 0
+    ? '<path d="m18 15-6-6-6 6"/>'
+    : '<path d="m6 9 6 6 6-6"/>';
+  balChangePct.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+  balChangeAbs.textContent = (chg >= 0 ? '+' : '') + fmtUsd(Math.abs(chgAbs));
+
+  sparkline.innerHTML = buildSparklineSvg(data.spark || generateSparkData(chg), 90, 60, chg >= 0);
+  displayAddr.textContent = shortAddr(data.address);
+}
+
+function renderOverview(tokens) {
+  if (!tokens.length) {
+    panelOverview.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>Нет активов</div>`;
+    return;
+  }
+  panelOverview.innerHTML = tokens.map((t, i) => {
+    const chg = t.change24h || 0;
+    const chgCls = chg >= 0 ? 'positive' : 'negative';
+    const chgSign = chg >= 0 ? '+' : '';
+    const decimals = t.amount < 1 ? 4 : t.amount < 100 ? 2 : 0;
+    return `<div class="token-item" data-token-idx="${i}">
+      <div class="token-icon">${getTokenSvg(t.symbol)}</div>
+      <div class="token-info">
+        <div class="token-name">${t.name || t.symbol}</div>
+        <div class="token-symbol">${t.symbol}</div>
+      </div>
+      <div class="token-balance">
+        <div class="token-amount">${fmt(t.amount, decimals)}</div>
+        <div class="token-usd-row">
+          <span class="token-usd">${fmtUsd(t.usd)}</span>
+          ${chg !== 0 ? `<span class="token-change ${chgCls}">${chgSign}${chg.toFixed(1)}%</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  panelOverview.querySelectorAll('.token-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.tokenIdx, 10);
+      openTokenDetail(currentData.tokens[idx]);
+    });
+  });
+}
+
+function nftArtSvg(nft) {
+  const [c1, c2] = nft.gradient || ['#1a1a2e', '#16213e'];
+  const id = 'nft' + Math.random().toString(36).slice(2, 8);
+  let shape = '';
+  switch (nft.shape) {
+    case 'user':
+      shape = `<circle cx="50" cy="40" r="14" fill="white" fill-opacity="0.9"/><path d="M24 78c0-12 12-22 26-22s26 10 26 22z" fill="white" fill-opacity="0.9"/>`;
+      break;
+    case 'hex':
+      shape = `<path d="M50 22l22 13v30l-22 13-22-13V35z" fill="white" fill-opacity="0.9"/><text x="50" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="${c2}">#</text>`;
+      break;
+    case 'globe':
+      shape = `<circle cx="50" cy="50" r="22" fill="none" stroke="white" stroke-width="2" stroke-opacity="0.85"/><ellipse cx="50" cy="50" rx="22" ry="9" fill="none" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/><ellipse cx="50" cy="50" rx="9" ry="22" fill="none" stroke="white" stroke-width="1.2" stroke-opacity="0.5"/>`;
+      break;
+    case 'wave':
+    default:
+      shape = `<path d="M15 65c10-15 20-15 30 0s20 15 30 0" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-opacity="0.85"/><path d="M15 78c10-15 20-15 30 0s20 15 30 0" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-opacity="0.4"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="100" height="100" fill="url(#${id}g)"/>
+    <circle cx="50" cy="50" r="38" fill="white" fill-opacity="0.03"/>
+    ${shape}
+  </svg>`;
+}
+
+function renderNFTs(nfts) {
+  if (!nfts.length) {
+    panelNft.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Нет NFT</div>`;
+    return;
+  }
+  panelNft.innerHTML = `<div class="nft-grid">${nfts.map((n, i) => `
+    <div class="nft-card" data-nft-idx="${i}">
+      <div class="nft-preview">${nftArtSvg(n)}</div>
+      <div class="nft-info">
+        <div class="nft-collection">${n.collection}</div>
+        <div class="nft-name">${n.name}</div>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function renderHistory(history) {
+  if (!history.length) {
+    panelHistory.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Нет транзакций</div>`;
+    return;
+  }
+  const iconMap = {
+    received: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    sent: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+    swap: '<path d="M7 16V4M7 4 3 8M7 4l4 4"/><path d="M17 8v12M17 20l4-4M17 20l-4-4"/>',
+    nft: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>'
+  };
+  panelHistory.innerHTML = history.map((h, i) => `
+    <div class="history-item" data-tx-idx="${i}">
+      <div class="history-icon ${h.type}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${iconMap[h.type] || iconMap.received}</svg>
+      </div>
+      <div class="history-info">
+        <div class="history-type">${h.label}</div>
+        <div class="history-time">${h.time}</div>
+      </div>
+      <div class="history-amount">
+        <div class="history-value ${h.type}">${h.amount}</div>
+      </div>
+    </div>
+  `).join('');
+
+  panelHistory.querySelectorAll('.history-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.txIdx, 10);
+      openTxDetail(currentData.history[idx]);
+    });
+  });
+}
+
+function renderAll(data) {
+  currentData = data;
+  renderBalance(data);
+  renderOverview(data.tokens);
+  renderNFTs(data.nfts);
+  renderHistory(data.history);
+  isDemoMode = data.__demo === true;
+  demoBadge.textContent = isDemoMode ? 'DEMO' : 'LIVE';
+  demoBadge.classList.toggle('live', !isDemoMode);
+  mainContent.classList.add('visible');
+  skeleton.style.display = 'none';
+  startTracking();
+}
+
+// ═══ Load ═══
+async function loadWallet(address) {
+  if (isFetching) return;
+  isFetching = true;
+
+  const clean = (address || '').trim();
+  if (!clean) { isFetching = false; return; }
+
+  currentAddress = clean;
+  try { localStorage.setItem(LS_ADDR, clean); } catch {}
+  mainContent.classList.remove('visible');
+  skeleton.style.display = 'flex';
+
+  const isDemoAddr = clean === 'DEMO' || clean.startsWith('DEMO');
+  const isRealAddr = !isDemoAddr && ADDR_REGEX.test(clean);
+  const hasKey = !!getApiKey();
+
+  try {
+    if (isRealAddr && hasKey) {
+      try {
+        const data = await fetchRealWallet(clean);
+        data.__demo = false;
+        if (data.tokens.length <= 1 && data.balanceTon === 0 && data.history.length === 0) {
+          showToast('Кошелек пуст — показываем демо');
+          const demo = buildDemoData(clean);
+          demo.__demo = true;
+          renderAll(demo);
+        } else {
+          renderAll(data);
+        }
+      } catch (e) {
+        console.warn('API failed:', e.message);
+        showToast('API недоступен — демо-режим');
+        await new Promise(r => setTimeout(r, 400));
+        const demo = buildDemoData(clean);
+        demo.__demo = true;
+        renderAll(demo);
+      }
+    } else {
+      await new Promise(r => setTimeout(r, isDemoAddr ? 500 : 300));
+      const demo = buildDemoData(isRealAddr ? clean : 'DEMO');
+      demo.__demo = true;
+      renderAll(demo);
+      if (!hasKey && isRealAddr) showToast('Demo Mode — добавьте ключ в настройках');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Ошибка загрузки');
+    skeleton.style.display = 'none';
+  } finally {
+    isFetching = false;
+  }
+}
+
+// ═══ Events ═══
+addressInput.addEventListener('input', () => {
+  searchWrap.classList.toggle('has-text', addressInput.value.length > 0);
+});
+addressInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = addressInput.value.trim();
+    if (v) loadWallet(v);
+    addressInput.blur();
+  }
+});
+
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      addressInput.value = text.trim();
+      searchWrap.classList.add('has-text');
+      showToast('Адрес вставлен');
+    } else showToast('Буфер пуст');
+  } catch { showToast('Нет доступа к буферу'); }
+});
+
+clearBtn.addEventListener('click', () => {
+  addressInput.value = '';
+  searchWrap.classList.remove('has-text');
+  addressInput.focus();
+});
+
+searchBtn.addEventListener('click', () => {
+  const v = addressInput.value.trim();
+  if (!v) { showToast('Введите адрес'); return; }
+  loadWallet(v);
+});
+
+$$('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const addr = chip.dataset.address;
+    addressInput.value = addr;
+    searchWrap.classList.add('has-text');
+    loadWallet(addr);
+  });
+});
+
+copyAddr.addEventListener('click', () => { if (currentData) copyText(currentData.address); });
+refreshBtn.addEventListener('click', () => { if (currentAddress) loadWallet(currentAddress); });
+shareBtn.addEventListener('click', async () => {
+  if (!currentData) return;
+  const text = `TON Watch — ${shortAddr(currentData.address)}\nБаланс: ${fmtUsd(currentData.totalUsd)}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'TON Watch', text }); } catch {}
+  } else copyText(text);
+});
+explorerBtn.addEventListener('click', () => {
+  if (!currentData) return;
+  window.open(`https://tonviewer.com/${currentData.address}`, '_blank', 'noopener');
+});
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+navBtns.forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+settingsBtn.addEventListener('click', () => {
+  apiKeyInput.value = getApiKey();
+  openSheet(settingsOverlay);
+});
+saveKeyBtn.addEventListener('click', () => {
+  const key = apiKeyInput.value.trim();
+  if (!key) { showToast('Введите ключ'); return; }
+  localStorage.setItem(LS_KEY, key);
+  closeSheet(settingsOverlay);
+  showToast('Ключ сохранён');
+  if (currentAddress) loadWallet(currentAddress);
+});
+clearKeyBtn.addEventListener('click', () => {
+  localStorage.removeItem(LS_KEY);
+  apiKeyInput.value = '';
+  closeSheet(settingsOverlay);
+  showToast('Ключ удалён');
+  if (currentAddress) loadWallet(currentAddress);
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => startTracking(), 100);
+});
+
+// ═══ Init ═══
+function init() {
+  startTracking();
+  const hasKey = !!getApiKey();
+  demoBadge.textContent = hasKey ? 'LIVE' : 'DEMO';
+  demoBadge.classList.toggle('live', hasKey);
+
+  let savedAddr = null;
+  try { savedAddr = localStorage.getItem(LS_ADDR); } catch {}
+
+  if (savedAddr) {
+    addressInput.value = savedAddr;
+    searchWrap.classList.add('has-text');
+    loadWallet(savedAddr);
+  } else {
+    setTimeout(() => loadWallet('DEMO'), 200);
+  }
+}
+
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(init);
+} else {
+  window.addEventListener('load', init);
+}
+
+})();
+</script>
+</body>
+</html>
